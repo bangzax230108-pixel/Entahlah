@@ -1,0 +1,39 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local function ApplyHeadInsideBody(character)
+    local humanoid = character:WaitForChild("Humanoid")
+
+    local animation = Instance.new("Animation")
+    animation.AnimationId = "rbxassetid://68433924"
+    local animationTrack = humanoid:LoadAnimation(animation)
+
+    animationTrack.Priority = Enum.AnimationPriority.Action2
+    animationTrack.Looped = true
+
+    local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out)
+
+    local weightValue = Instance.new("NumberValue")
+    weightValue.Value = 0
+
+    weightValue.Changed:Connect(function(newValue)
+        animationTrack:AdjustWeight(newValue)
+    end)
+
+    animationTrack:Play()
+    animationTrack:AdjustSpeed(0)
+
+    local tween = TweenService:Create(weightValue, tweenInfo, {Value = 1})
+    tween:Play()
+end
+
+local player = Players.LocalPlayer
+
+player.CharacterAdded:Connect(function(character)
+    task.wait(0.2)
+    ApplyHeadInsideBody(character)
+end)
+
+if player.Character then
+    ApplyHeadInsideBody(player.Character)
+end
